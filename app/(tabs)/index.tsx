@@ -26,7 +26,7 @@ export default function Index() {
             >
                 Go to Sign Up
             </Link>
-            <Link href="/subscriptions/spotify">Spotify Subcription</Link>
+            <Link href="/app/subscriptions/spotify">Spotify Subcription</Link>
             <Link
                 href={{
                     pathname: "/subscriptions/[id]",
