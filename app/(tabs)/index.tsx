@@ -1,39 +1,79 @@
-import { Text} from "react-native";
-import {Link} from "expo-router";
-import {styled} from "nativewind";
-import { SafeAreaView as RNSafeareaView} from "react-native-safe-area-context";
+import ListHeadings from "@/components/ListHeadings";
+import SubscriptionCard from "@/components/SubscriptionCard";
+import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
+import {
+  HOME_BALANCE,
+  HOME_SUBSCRIPTIONS,
+  HOME_USER,
+  UPCOMING_SUBSCRIPTIONS,
+} from "@/constants/data";
+import { icons } from "@/constants/icons";
+import images from "@/constants/images";
+import { formatCurrency } from "@/lib/utils";
+import dayjs from "dayjs";
+import { styled } from "nativewind";
+import React from "react";
+import { FlatList, Image, Text, View } from "react-native";
+import { SafeAreaView as RNSafeareaView } from "react-native-safe-area-context";
 
 const SafeAreaView = styled(RNSafeareaView);
 
 export default function Index() {
-    return (
-        <SafeAreaView className="flex-1 p-5 bg-background">
-            <Text className="text-7xl font-bold">
-                Home
-            </Text>
-            <Text className="text-7xl font-sans-extrabold">
-                Home
-            </Text>
+  const [expandedSubscriptionId, setExpandedSubscriptionId] = React.useState<
+    string | null
+  >(null);
+  return (
+    <SafeAreaView className="flex-1 p-5 bg-background">
+      <View className="home-header">
+        <View className="home-user">
+          <Image source={images.avatar} className="home-avatar" />
+          <Text className="home-user-name">{HOME_USER.name}</Text>
 
-            <Link
-                href="/onboarding"
-                className="mt-4 bg-black p-4 font-sans-bold rounded text-white text-center"
-            >
-                Go to onboarding
-            </Link>
-            <Link
-                href="/(auth)/sign-in"
-                className="mt-4 bg-black p-4 font-sans-bold rounded text-white text-center"
-            >
-                Go to Sign In
-            </Link>
-            <Link
-                href="/(auth)/sign-up"
-                className="mt-4 bg-black p-4 font-sans-bold rounded text-white text-center"
-            >
-                Go to Sign Up
-            </Link>
-    
-        </SafeAreaView>
-    );
+          <Image source={icons.add} className="home-add-icon" />
+        </View>
+      </View>
+
+      <View className="home-balance-card">
+        <Text className="home-balance-label">Balance</Text>
+        <View className="home-balance-row">
+          <Text className="home-balance-amount">
+            {formatCurrency(HOME_BALANCE.amount)}
+          </Text>
+          <Text className="home-balance-date">
+            {dayjs(HOME_BALANCE.nextRenewalDate).format("MM/DD")}
+          </Text>
+        </View>
+      </View>
+
+      <View>
+        <ListHeadings title="Upcoming" />
+
+        <FlatList
+          data={UPCOMING_SUBSCRIPTIONS}
+          renderItem={({ item }) => <UpcomingSubscriptionCard {...item} />}
+          keyExtractor={(item) => item.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          ListEmptyComponent={
+            <Text className="home-emply-state">No Upcoming Renewals Yet.</Text>
+          }
+        />
+      </View>
+
+      <View>
+        <ListHeadings title="All Subscriptions" />
+        <SubscriptionCard
+          {...HOME_SUBSCRIPTIONS[0]}
+          expanded={expandedSubscriptionId === HOME_SUBSCRIPTIONS[0].id}
+          onPress={() =>
+            setExpandedSubscriptionId((currentId) =>
+              currentId === HOME_SUBSCRIPTIONS[0].id
+                ? null
+                : HOME_SUBSCRIPTIONS[0].id,
+            )
+          }
+        />
+      </View>
+    </SafeAreaView>
+  );
 }
