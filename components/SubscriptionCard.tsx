@@ -1,4 +1,4 @@
-import { formatCurrency, formatSubscriptionDateTime } from "@/lib/utils";
+import { formatCurrency, formatStatusLabel, formatSubscriptionDateTime } from "@/lib/utils";
 import clsx from "clsx";
 import React from "react";
 import { Image, Pressable, Text, View } from "react-native";
@@ -17,6 +17,7 @@ interface SubscriptionCardProps {
   expanded?: boolean;
   onPress?: () => void;
   startDate?: string;
+  status?: string;
 }
 
 const SubscriptionCard = ({
@@ -33,6 +34,7 @@ const SubscriptionCard = ({
   expanded,
   onPress,
   startDate,
+  status
 }: SubscriptionCardProps) => {
   return (
     <Pressable
@@ -116,6 +118,19 @@ const SubscriptionCard = ({
                   ellipsizeMode="tail"
                 >
                   {renewalDate ? formatSubscriptionDateTime(renewalDate) : ""}
+                </Text>
+              </View>
+            </View>
+
+            <View className="sub-row">
+              <View className="sub-row-copy">
+                <Text className="sub-label">Status:</Text>
+                <Text
+                  className="sub-value"
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {status ? formatStatusLabel(status) : ""}
                 </Text>
               </View>
             </View>
